@@ -1,0 +1,31 @@
+name: Build RMO-NX1 ghostlock
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'root/exploit/src/devices/rmo/**'
+      - 'root/exploit/src/core/**'
+      - 'root/exploit/Makefile'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: NDK r27c
+        run: |
+          curl -sLO https://dl.google.com/android/repository/android-ndk-r27c-linux.zip
+          unzip -q android-ndk-r27c-linux.zip
+          echo "ANDROID_NDK_HOME=$PWD/android-ndk-r27c" >> $GITHUB_ENV
+      - name: Build
+        working-directory: root/exploit
+        run: make API=35
+      - name: Verify
+        working-directory: root/exploit
+        run: |
+          file ghostlock
+          ls -la ghostlock
+          sha256sum ghostlock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghostlock-rmo-nx1-${{ github.sha }}
+          path: root/exploit/ghostlock
